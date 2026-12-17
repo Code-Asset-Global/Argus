@@ -1,0 +1,305 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argus - find the missing spare part, with proof</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0a07;--ink:#efe6d6;--mute:#a89c88;--y:#d0a068;--cy:#9db38a;--ok:#8fa86a;--warn:#c98a3d;--bad:#c0583c;--line:#2e251c;--card:#16100b}
+*{box-sizing:border-box}html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.5 Rajdhani,system-ui,sans-serif}
+h1,h2,h3{font-family:Orbitron,sans-serif;margin:0;line-height:1.1}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--y);width:0;z-index:20}
+nav{position:fixed;top:0;left:0;right:0;z-index:15;display:flex;justify-content:space-between;align-items:center;padding:16px 28px}
+.logo{font:700 18px Orbitron,sans-serif;letter-spacing:.02em}.logo span{color:var(--y)}
+nav a{color:var(--ink);border:1px solid var(--y);padding:7px 14px;border-radius:99px;text-decoration:none;font-size:14px}nav a:hover{background:var(--y);color:#111}
+#story{height:800vh;position:relative}
+.s{position:fixed;left:6vw;top:50%;width:min(480px,88vw);z-index:5;opacity:0;pointer-events:none;will-change:transform,opacity}
+.s.hero{left:0;right:0;width:auto;text-align:center;margin:0 auto}
+.k{color:var(--y);font:600 14px Rajdhani;margin-bottom:10px}
+.s h2{font-size:clamp(32px,4.6vw,54px);font-weight:700;margin-bottom:14px}
+.s.hero h1{font-size:clamp(46px,9vw,110px);font-weight:800;letter-spacing:-.02em}.s.hero h1 span{color:var(--y)}
+.s p,.s li{color:#dcd0b8}.s ul{padding:0;margin:0;list-style:none;display:grid;gap:10px}.s li b{color:var(--ink);display:block}
+.s li{border-left:3px solid var(--y);padding-left:12px}
+.s.hero p{font-size:20px;max-width:640px;margin:16px auto}.hint{color:var(--mute);font-size:14px}
+.bk{background:rgba(5,7,13,.55);backdrop-filter:blur(4px);padding:22px;border-radius:12px;border:1px solid var(--line)}
+button,.btn{font:600 15px Rajdhani;background:var(--y);color:#111;border:0;padding:12px 22px;border-radius:99px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.35;cursor:not-allowed}button.g{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 14px;font-size:13px}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+#demo,#vf{position:relative;z-index:10;background:var(--bg);padding:70px 6vw 90px;border-top:1px solid var(--line)}
+#demo>div,#vf>div{max-width:1100px;margin:0 auto}#demo h2,#vf h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+.lead{color:var(--mute);margin:8px 0 18px}
+.search{display:flex;gap:8px;flex-wrap:wrap}.search input{flex:1;min-width:220px;font:inherit;padding:13px 16px;border-radius:99px;border:1px solid var(--y);background:var(--card);color:var(--ink)}
+.chips{margin:12px 0;display:flex;gap:6px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:20px}
+.trace{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:14px}.trace div:before{content:"\2713  ";color:var(--y)}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.card.CAUTION{border-left-color:var(--warn)}.card.BLOCK{border-left-color:var(--bad);background:#1a0e12}
+.top{display:flex;justify-content:space-between;gap:8px}.top b{font:700 14px Orbitron,sans-serif}.meta{color:var(--mute);font-size:13px;margin:2px 0 8px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin:0 4px 4px 0}
+.tag.OK{color:var(--ok);border-color:var(--ok)}.tag.CAUTION{color:var(--warn);border-color:var(--warn)}.tag.BLOCK{color:var(--bad);border-color:var(--bad)}
+.fl{font-size:13px;color:var(--warn)}.fl.high{color:var(--bad)}.card button{margin-top:8px;padding:8px 18px;font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}.box h3{font-size:17px;margin-bottom:8px}
+.ver{font-weight:600}.ver.ok{color:var(--ok)}.ver.bad{color:var(--bad)}
+.chain{font:12px ui-monospace,Menlo,monospace;color:var(--mute);margin:8px 0 12px}.chain div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;color:var(--mute)}.stats b{display:block;font:800 20px Orbitron,sans-serif;color:var(--y)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--y);color:#111;padding:12px 18px;border-radius:10px;display:none;z-index:30}
+.nav-r{display:flex;gap:10px;align-items:center}.nav-r>a{border:0;padding:7px 8px}.nav-r button{padding:8px 16px;font-size:14px}.who{font-size:14px}.vb{font-style:normal;font-size:12px;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:1px 9px;margin-left:6px}
+.pill{display:inline-block;border:1px solid var(--line);background:rgba(22,16,11,.7);border-radius:99px;padding:5px 14px;font-size:14px;color:var(--mute);margin-bottom:14px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}.cta .g{padding:12px 22px;font-size:15px}
+.hs{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:26px}.hs b{display:block;font:800 21px Orbitron,sans-serif;color:var(--y)}
+.fc{position:absolute;top:30%;width:250px;text-align:left;background:rgba(22,16,11,.8);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--mute)}.fc b{display:block;color:var(--ink);font:700 13px Orbitron,sans-serif;margin-bottom:2px}.fc.l{left:5vw}.fc.r{right:5vw;top:44%;border-left-color:var(--bad)}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 16px;font-size:14px}.tabs button.on{background:var(--y);color:#111;border-color:var(--y)}
+.ck{font-size:14px;margin:4px 0}.ck.ok:before{content:"\2713  ";color:var(--ok)}.ck.bad:before{content:"\2717  ";color:var(--bad)}#vr{margin-top:16px}#vr .ver{margin-top:10px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(420px,92vw)}dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{font-size:24px;margin-bottom:14px}dialog label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}dialog input,dialog select{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#aerr{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}#gh{font-size:13px;margin-top:4px}.lnk{background:none;border:0;color:var(--cy);padding:6px 0;font-size:14px;text-decoration:underline}
+@media(max-width:1000px){.fc{display:none}}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.s:not(.hero){left:4vw}}
+
+.s.hero{left:6vw;width:min(580px,88vw);text-align:left}.s.hero h1{font-size:clamp(58px,9.5vw,124px);font-weight:700;letter-spacing:0}.s.hero p{margin:14px 0 4px}.s.hero .cta,.s.hero .hs{justify-content:flex-start}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 0 12px}.hint .d:first-child{margin-left:0}
+canvas#c{touch-action:pan-y;cursor:grab}
+#hud{position:fixed;left:26px;bottom:22px;z-index:16;font:italic 500 13px Orbitron,sans-serif;color:var(--mute);transition:opacity .3s}#hud b{color:var(--y);margin-right:12px;font-style:normal;font-weight:700}
+#dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:16;display:flex;flex-direction:column;gap:12px;transition:opacity .3s}
+#dots button{width:12px;height:12px;padding:0;border-radius:50%;background:transparent;border:2px solid var(--mute)}#dots button.on{background:var(--y);border-color:var(--y);transform:scale(1.3)}
+.ctl{position:fixed;right:40px;bottom:20px;display:flex;gap:8px;z-index:16}.ctl button{min-width:44px}
+@media(max-width:860px){.s.hero{top:72%}#hud{display:none}#dots{right:8px}.ctl{right:24px}}
+
+.glass{background:rgba(18,13,9,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:38px;transform-origin:50% 0;will-change:transform,opacity}
+#demo,#vf{background:transparent!important;border-top:0!important}
+@media(max-width:860px){.glass{padding:22px}}
+
+h1,h2,h3,.logo,.pill,.k,.tabs button,button,.btn,nav a,#hud,.ctl button,.tag,.stat b,dialog h3{font-family:Orbitron,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+h1,h2,h3,.s h2,.sec h2{font-weight:800;line-height:1.12;letter-spacing:.05em}
+.s.hero{width:min(780px,92vw)}.s.hero h1{font-size:clamp(34px,6.2vw,86px);font-weight:900;letter-spacing:.04em}
+.s h2{font-size:clamp(22px,3.3vw,40px)}.s.hero p{text-transform:none;letter-spacing:.01em}
+button,.btn{font-size:13px;font-weight:700;padding:13px 22px}.nav-r button{font-size:12px;padding:9px 16px}.logo{font-size:20px;font-weight:900}
+#hud{font-size:13px;font-style:normal;font-weight:600}#hud b{font-weight:900}.pill{font-size:11px;letter-spacing:.14em}
+.glass h2{font-size:clamp(20px,2.6vw,30px)}.hs b{font-size:26px}
+input,select,textarea{font-family:Rajdhani,sans-serif;font-weight:600;font-size:18px}
+
+h1,h2,h3,.s h2,.glass h2,.sec h2,dialog h3{font-family:"Cinzel Decorative",Georgia,serif;text-transform:none;letter-spacing:.03em;font-weight:700}
+.s h2{font-size:clamp(26px,3.6vw,46px);line-height:1.15}.glass h2{font-size:clamp(24px,3vw,36px)}
+.s p,.s li,.glass p,.lead{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:22px;line-height:1.38;letter-spacing:.01em}
+.s .k,.pill,.pre,.sub1,.orn{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.mt{background:linear-gradient(100deg,#8fd8c8 0%,#f0d89a 38%,#bfe3d3 56%,#e8c27a 78%,#7fc3b4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 16px rgba(255,170,80,.35))}
+.s.hero{width:min(840px,94vw)}.s.hero h1{font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(54px,10vw,140px);font-weight:900;letter-spacing:.07em;text-transform:uppercase;line-height:1;display:flex;align-items:flex-end;gap:.1em}
+.sw{height:.95em;width:auto}
+.pre{font-size:15px;color:#dccfae;margin-bottom:4px}.sub1{font-size:14px;color:#e6d4a4;margin:12px 0 2px}.sub1 i{font-style:normal;color:var(--y);margin:0 12px}
+.s.hero .sub2{font-size:24px;max-width:560px;margin:10px 0 4px}
+.orn{display:flex;align-items:center;gap:16px;font-size:14px;color:#e6d4a4;margin:16px 0 6px}.orn:before,.orn:after{content:"";height:1px;width:64px;background:linear-gradient(90deg,transparent,#d0a068)}.orn:after{transform:scaleX(-1)}
+.logo{font-family:"Cinzel Decorative",Georgia,serif;font-size:24px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(100deg,#8fd8c8,#f0d89a 55%,#e8c27a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nbar{padding:2px;background:linear-gradient(#9a8a68,#4a3f30);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%)}
+.nbar>div{background:#15100b;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);padding:13px 44px;display:flex;gap:34px}
+.nbar a{font:700 12px Orbitron,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:0;padding:0;white-space:nowrap}.nbar a:hover{color:var(--y)}
+.scrl{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:16;font:700 12px Orbitron,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);text-align:center;transition:opacity .3s;pointer-events:none}
+.scrl i{display:block;width:1px;height:34px;background:var(--ink);margin:8px auto 0;animation:scr 1.8s infinite}
+@keyframes scr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:980px){.nbar{display:none}.s.hero h1{font-size:clamp(44px,15vw,84px)}.s.hero .sub2{font-size:21px}.pre{font-size:12px}.sub1{font-size:11px}.s p,.s li,.glass p,.lead{font-size:20px}}
+</style></head><body>
+<div id="bar"></div><div id="hud"><b id="hn"></b><span id="ht"></span></div><div id="dots"></div><div class="scrl" id="scrl">Scroll<i></i></div><div class="ctl" id="ctl"><button class="g" onclick="zoom(.15)" aria-label="Zoom in">+</button><button class="g" onclick="zoom(-.15)" aria-label="Zoom out">&minus;</button><button class="g" onclick="rst()">Reset</button></div>
+<nav><div class="logo">Argus</div><div class="nbar"><div><a href="#" onclick="jump(.14);return false">Problem</a><a href="#" onclick="jump(.3);return false">How it works</a><a href="#vf" onclick="document.getElementById('vf').scrollIntoView({behavior:'smooth'});return false">Verify</a><a href="#demo" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'});return false">Live demo</a></div></div><span id="auth" class="nav-r"></span></nav>
+<canvas id="c" aria-label="Interactive 3D solar system of seller clusters. Drag to spin it."></canvas>
+<div id="story"></div>
+
+<div class="s hero" data-at="0"><div class="pre">Team Agentic Verse presents</div><h1 class="mt">Argus<svg class="sw" viewBox="0 0 24 130" aria-hidden="true"><defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#8fd8c8"/><stop offset=".5" stop-color="#f0d89a"/><stop offset="1" stop-color="#b78a45"/></linearGradient></defs><path fill="url(#swg)" d="M12 0 L16 12 L14.2 86 L9.8 86 L8 12 Z"/><path fill="url(#swg)" d="M1 86 Q12 80 23 86 L21 90 Q12 86 3 90 Z"/><rect x="10.6" y="90" width="2.8" height="26" fill="url(#swg)"/><circle cx="12" cy="121" r="5" fill="url(#swg)"/></svg></h1>
+<div class="sub1">Junction 2027<i>&#10022;</i>Problem 2<i>&#10022;</i>The Missing Spare Part</div>
+<p class="sub2">Find the missing spare part nearby, in minutes, with proof it is genuine.</p><div class="orn">Find &middot; Verify &middot; Prove</div>
+<div class="cta"><button onclick="jump(.95)">Find a part now</button><button class="g" onclick="document.getElementById('vf').scrollIntoView({behavior:'smooth'})">Verify a seller</button></div><div class="hs" id="hs"></div>
+<div class="hint" style="margin-top:20px"><i class="d" style="background:var(--ok)"></i>Verified <i class="d" style="background:var(--warn)"></i>Check first <i class="d" style="background:var(--bad)"></i>Blocked. Drag to spin the system, scroll to fly through it.</div></div>
+
+<div class="s bk" data-at=".14"><div class="k">The problem</div><h2>One Rs 300 bearing can stop a whole line.</h2>
+<p>Every hour a line is down costs money and idles workers. The same part is often sitting unused in a nearby factory store, dealer or repair shop, only a few km away.</p><p>The factory that needs it does not know. The shop that has it does not know anyone needs it. And fake sellers make buyers afraid to trust. So lines wait for days.</p></div>
+
+<div class="s bk" data-at=".3"><div class="k">How it works</div><h2>Type what you need. Four agents do the rest.</h2>
+<ul><li><b>Request Agent</b>Reads plain English or Hinglish: part, quantity, urgency.</li><li><b>Search Agent</b>Finds matches in messy stock lists, including equivalent numbers (6205 = 6205-2RS).</li><li><b>Trust Agent</b>Scores every seller and screens every listing.</li><li><b>Dispatch Agent</b>Ranks by match, trust and distance, shows arrival time, places the order.</li></ul></div>
+
+<div class="s bk" data-at=".46"><div class="k">Fraud protection</div><h2>Fake sellers are blocked before you order.</h2>
+<ul><li><b>Invalid GSTIN</b>Seller tax number fails the format check.</li><li><b>Price far below market</b>Too cheap usually means counterfeit.</li><li><b>Same photo, many sellers</b>A reused stock photo is a red flag.</li><li><b>Bad batch code, brand new seller</b>Flagged for a closer look.</li></ul>
+<p>Green means verified. Amber means check first. Red means blocked.</p></div>
+
+<div class="s bk" data-at=".62"><div class="k">Legal proof</div><h2>Every step is saved and cannot be quietly changed.</h2>
+<p>Each event is linked to the one before it with a SHA-256 hash. Change one old record and the whole chain breaks, and you can see it.</p>
+<p>One click gives an evidence report with a Section 63, BSA 2023 certificate template, plus the draft legal basis under the Consumer Protection Act and Sale of Goods Act if a fake part is delivered.</p></div>
+
+<div class="s bk" data-at=".78"><div class="k">Who it helps</div><h2>Built for small factories. Starts small, grows by cluster.</h2>
+<ul><li><b>Maintenance and purchase teams</b>Restart the line faster.</li><li><b>MSMEs in MIDC Hingna, MIHAN, Butibori</b>Cannot afford long stoppages.</li><li><b>Dealers and repair shops</b>Their hidden stock finally gets seen.</li></ul>
+<p>Impact is measured as hours saved versus a manual search, and fake listings caught.</p></div>
+
+<div class="s hero" data-at=".95"><h2 class="mt" style="font-size:clamp(30px,5vw,60px)">See it work.</h2><p>Search a real part and watch fraud get blocked.</p><button onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Try the live demo</button></div>
+
+<section id="vf"><div class="glass z3d"><h2>Verify before you trust</h2><p class="lead">Check a seller's GSTIN or Udyam number, or re-check a saved proof record. No login needed.</p>
+<div class="tabs"><button class="on" data-m="gstin" onclick="vtab('gstin')">GSTIN</button><button data-m="udyam" onclick="vtab('udyam')">Udyam number</button><button data-m="case" onclick="vtab('case')">Proof record</button></div>
+<div class="search"><input id="vi" aria-label="Number to verify" placeholder="15-character GSTIN" onkeydown="if(event.key==='Enter')vgo()"><button onclick="vgo()">Verify</button></div>
+<div class="chips"><button class="g" onclick="vtab('gstin');$('vi').value='27AAPFU0939F1ZV';vgo()">Try a valid GSTIN</button><button class="g" onclick="vtab('gstin');$('vi').value='27FAKE12345X';vgo()">Try a fake GSTIN</button></div>
+<div class="box" id="vr" style="display:none"></div></div></section>
+<section id="demo"><div class="glass z3d">
+<h2>Live demo</h2><p class="lead">Data is simulated: 26 sellers, 8 part types, 2 planted fraud sellers.</p>
+<div class="search"><input id="q" aria-label="Describe the part you need" value="Urgent: line down, need 6205 bearing 4 pcs" onkeydown="if(event.key==='Enter')go()"><button class="g" onclick="voice()">Speak</button><button onclick="go()">Find part</button></div>
+<div class="chips"><button class="g" onclick="ex('Need proximity sensor LJ12A3 urgent')">Proximity sensor</button><button class="g" onclick="ex('b52 v belt 10 pcs')">V-belt</button><button class="g" onclick="ex('24v solenoid valve line stopped')">Solenoid valve</button><button class="g" onclick="ex('6205 ka bearing chahiye turant')">Hinglish</button></div>
+<div class="grid"><div><div class="trace" id="tr" style="display:none"></div><div id="res"><div class="box">Results appear here. Green sellers are safe to order from. Red ones are blocked.</div></div></div>
+<div><div class="box"><h3>Proof of this search</h3><div class="ver" id="verify">Run a search to start the record.</div><div class="chain" id="chain"></div>
+<div class="row"><button class="g" onclick="tamper()">Simulate tampering</button><button class="g" onclick="restore()">Restore</button><a class="btn g" id="ev" target="_blank" style="border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;font-size:13px">Evidence report</a></div></div>
+<div class="box" style="margin-top:14px"><h3>Downtime cost</h3><p>Your line loses Rs <input id="cost" type="number" value="5000" min="0" oninput="dc()" style="width:110px"> per hour</p><p id="dco"></p></div>
+<div class="box" id="trk" style="display:none;margin-top:14px"></div>
+<div class="box" style="margin-top:14px"><h3>Messy stock notes</h3><p>Paste a storekeeper's register, typos and all.</p>
+<textarea id="notes" rows="6" style="width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px">Bering 6204-2RS x12
+V belt B-52 (3)
+prox. sensor M18 PNP ... 4
+Sol valve 24 VDC 1 no.
+SKF 6205 brg 5pcs
+contactr 32a</textarea><button onclick="parseNotes()">Clean the list</button><div id="pn" style="overflow-x:auto"></div></div>
+<div class="box stats" id="impact"></div></div></div></div></section>
+<dialog id="au"><h3 id="aut">Log in</h3><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password">
+<div id="su" style="display:none"><label for="an">Your name</label><input id="an"><label for="ar">I am a</label><select id="ar"><option value="buyer">Buyer (factory or maintenance team)</option><option value="seller">Seller (dealer or repair shop)</option></select><label for="ac">Company</label><input id="ac"><label for="ag">GSTIN (to get the GSTIN format checked badge)</label><input id="ag" oninput="gl()"><div id="gh"></div><label for="aud">Udyam number (optional)</label><input id="aud" placeholder="UDYAM-MH-00-0000000"></div>
+<div id="aerr" role="alert"></div><div class="row" style="margin-top:6px"><button id="aub" onclick="sub()">Log in</button><button class="g" onclick="$('au').close()">Cancel</button></div>
+<button class="lnk" id="sw" onclick="setMode(AM==='login'?'signup':'login')"></button><br><button class="lnk" onclick="demoLogin()">Use the demo account</button></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let CASE=null;
+/* ---------- a realistic solar system: planets orbit the sun, moons orbit the planets ---------- */
+const T=THREE,cv=$('c'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,big=innerWidth>860;
+const SAND=0xd9b98a,OLIVE=0x8fa86a,TERRA=0xc0583c,SAGE=0x9db38a;
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene();S.background=new T.Color(0x0a0705);const cam=new T.PerspectiveCamera(50,1,.1,2500);
+S.add(new T.AmbientLight(0x4a3b2d,1));const SL=new T.PointLight(0xffe4b8,2.3,0,0);S.add(SL);
+const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const gtex=new T.CanvasTexture(mk(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}));
+const dotTex=new T.CanvasTexture(mk(32,32,x=>{x.beginPath();x.arc(16,16,14,0,6.2832);x.fillStyle='#fff';x.fill()}));
+const spr=(c,s,o=1)=>{const p=new T.Sprite(new T.SpriteMaterial({map:gtex,color:c,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending}));p.scale.set(s,s,1);return p};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+function planetTex(c1,c2,mode,seed){let sd=seed;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ return new T.CanvasTexture(mk(512,256,(x,W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(.5,c2);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(mode==='gas'){for(let i=0;i<48;i++){const y=rn()*H,h=3+rn()*14;x.fillStyle=`rgba(${rn()>.5?'255,240,220':'60,40,25'},${.08+rn()*.15})`;x.beginPath();for(let p=0;p<=W;p+=16)x.lineTo(p,y+Math.sin(p*.03+i)*3);for(let p=W;p>=0;p-=16)x.lineTo(p,y+h+Math.sin(p*.03+i)*3);x.fill()}}
+  else for(let i=0;i<300;i++){x.fillStyle=`rgba(${rn()>.5?'255,245,225':'30,20,12'},${.05+rn()*.13})`;x.beginPath();x.arc(rn()*W,rn()*H,2+rn()*15,0,6.2832);x.fill()}}))}
+const LABS=[];
+function lab(str,color,v,sc,par){const c=document.createElement('canvas'),x=c.getContext('2d'),txt=str.toUpperCase(),f='700 22px Orbitron,sans-serif',tex=new T.CanvasTexture(c),p=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,opacity:.95,depthWrite:false}));
+ const draw=()=>{x.font=f;const w=Math.ceil(x.measureText(txt).width)+12;c.width=w;c.height=48;x.font=f;x.fillStyle=color;x.textBaseline='middle';x.fillText(txt,6,26);tex.needsUpdate=true;p.scale.set(sc*w/48,sc,1)};
+ draw();LABS.push(draw);p.position.copy(v);par.add(p);return p}
+if(document.fonts&&document.fonts.load)document.fonts.load('700 22px Orbitron').then(()=>LABS.forEach(f=>f()));
+/* stars and faint nebulae */
+{const n=3000,p=new Float32Array(n*3),c=new Float32Array(n*3),k=new T.Color();for(let i=0;i<n;i++){const v=new T.Vector3().setFromSphericalCoords(600+Math.random()*500,Math.acos(1-2*Math.random()),Math.random()*6.283);p.set([v.x,v.y,v.z],i*3);k.setHSL(.08+Math.random()*.1,.35,.65+Math.random()*.35);c.set([k.r,k.g,k.b],i*3)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));S.add(new T.Points(g,new T.PointsMaterial({size:2.2,sizeAttenuation:false,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,alphaTest:.1})));
+ [[0x8a5a3a,-500,120,-700],[0x5a6a3a,600,-150,-650],[0x7a4a30,100,300,-900]].forEach(([c,x,y,z])=>{const s=spr(c,700,.1);s.position.set(x,y,z);S.add(s)})}
+const SYS=new T.Group();S.add(SYS);
+/* the sun is the factory */
+const SUN=new T.Group();SYS.add(SUN);
+const sunM=new T.MeshBasicMaterial({map:planetTex('#ffe8bc','#ffb868','rock',3),color:0xffffff});SUN.add(new T.Mesh(new T.SphereGeometry(5.6,48,32),sunM));
+const COR=[[0xffb060,36,.55],[0xff8a3a,62,.26],[0xff6a2a,110,.12]].map(([c,s,o])=>{const p=spr(c,s,o);SUN.add(p);return{p,c:new T.Color(c)}});
+/* the planets are the industrial clusters */
+const ell=(a,e)=>{const b=a*Math.sqrt(1-e*e),p=[];for(let i=0;i<=240;i++){const t=i/240*6.2832;p.push(new T.Vector3(a*Math.cos(t)-a*e,0,b*Math.sin(t)))}return p};
+const PD=[{n:'MIDC Hingna',a:12,e:.05,r:1.5,c1:'#cdbb9a',c2:'#a88e66',m:'rock',rim:0xd9b98a,mo:1,tilt:.1},{n:'MIHAN',a:19,e:.08,r:1.9,c1:'#6f8a4e',c2:'#c9bd9a',m:'rock',rim:0x9db38a,mo:2,tilt:.4},
+ {n:'Butibori',a:27,e:.1,r:1.7,c1:'#b0653f',c2:'#7a4128',m:'rock',rim:0xd98a5a,mo:1,tilt:.3},{n:'Kalmeshwar',a:42,e:.07,r:4,c1:'#d8c3a0',c2:'#9a6f46',m:'gas',rim:0xe6c89a,mo:4,tilt:.2},
+ {n:'Bhandara Rd',a:54,e:.06,r:3.2,c1:'#e0cfa4',c2:'#b79f6e',m:'gas',rim:0xe6d6a8,mo:3,tilt:.45}];
+PD.forEach(d=>d.r*=1.3);
+const PL=PD.map((d,i)=>{const inc=new T.Group();inc.rotation.x=(i-2)*.05;SYS.add(inc);
+ inc.add(new T.Line(new T.BufferGeometry().setFromPoints(ell(d.a,d.e)),new T.LineBasicMaterial({color:0x6b5a44,transparent:true,opacity:.6})));
+ const body=new T.Group(),tilt=new T.Group();inc.add(body);tilt.rotation.z=d.tilt;body.add(tilt);
+ const mesh=new T.Mesh(new T.SphereGeometry(d.r,40,28),new T.MeshStandardMaterial({map:planetTex(d.c1,d.c2,d.m,i*7+3),roughness:.95,metalness:0}));tilt.add(mesh);
+ body.add(new T.Mesh(new T.SphereGeometry(d.r*1.07,32,20),new T.MeshBasicMaterial({color:d.rim,side:T.BackSide,transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false})));
+ lab(d.n,'#efe6d6',new T.Vector3(0,d.r*1.9+1,0),1.3,body);
+ const moons=[];for(let k=0;k<d.mo;k++){const mm=new T.Mesh(new T.SphereGeometry(d.r*.12,12,8),new T.MeshStandardMaterial({color:0xcfc3ad,roughness:1}));mm.add(spr(i===2&&k===0?TERRA:OLIVE,d.r*.8,.9));body.add(mm);moons.push({mm,rad:d.r*(1.9+k*.55),sp:1.1+k*.45+i*.05,ph:k*2.1,ti:(k-1)*.25})}
+ return{d,body,mesh,moons,th:i*1.7,w:5*Math.pow(d.a,-1.5),b:d.a*Math.sqrt(1-d.e*d.e)}});
+/* Saturn-style ring on the last planet, made of hash blocks (the evidence ledger) */
+const LG=new T.Group(),LN=72,LI=new T.InstancedMesh(new T.BoxGeometry(.5,.14,.26),new T.MeshBasicMaterial({color:0xffffff}),LN),dm=new T.Object3D(),tc=new T.Color();
+{const p=PL[4],r=p.d.r,rg=new T.Group(),flat=new T.Group();rg.rotation.set(.35,0,.25);flat.rotation.x=-Math.PI/2;p.body.add(rg);rg.add(flat);
+ for(let k=0;k<6;k++)flat.add(new T.Mesh(new T.RingGeometry(r*(1.55+k*.17),r*(1.7+k*.17),96),new T.MeshBasicMaterial({color:k%2?0xd9c49a:0xb8a07a,transparent:true,opacity:.5+.1*(k%3),side:T.DoubleSide})));
+ for(let i=0;i<LN;i++){const a=i/LN*6.2832;dm.position.set(Math.cos(a)*r*2.85,Math.sin(a)*r*2.85,0);dm.rotation.set(0,0,a+1.5708);dm.updateMatrix();LI.setMatrixAt(i,dm.matrix);LI.setColorAt(i,tc.set(SAGE))}
+ LG.add(LI);flat.add(LG);lab('Evidence ring: every block holds the last block\u2019s hash','#b9c8a8',new T.Vector3(0,r*3.8,0),1,p.body)}
+/* asteroid belt: blocked fake listings are the terracotta rocks */
+const beltG=new T.Group();SYS.add(beltG);{const N=700,im=new T.InstancedMesh(new T.IcosahedronGeometry(.16,0),new T.MeshStandardMaterial({roughness:1,flatShading:true}),N),d=new T.Object3D(),c=new T.Color();
+ for(let i=0;i<N;i++){const a=Math.random()*6.2832,r=31+Math.random()*4;d.position.set(Math.cos(a)*r,(Math.random()-.5)*1.1,Math.sin(a)*r);d.rotation.set(Math.random()*3,Math.random()*3,0);d.scale.setScalar(.5+Math.random()*1.4);d.updateMatrix();im.setMatrixAt(i,d.matrix);c.set(Math.random()<.14?TERRA:[0xcfc3ad,0xa89a82,0x8a7c68][i%3]);im.setColorAt(i,c)}
+ beltG.add(im);[['Blocked: false GSTIN',0],['Blocked: reused photo',2.1],['Blocked: price too low',4.2]].forEach(([t,a])=>lab(t,'#e39a7c',new T.Vector3(Math.cos(a)*33,2,Math.sin(a)*33),1,beltG))}
+const beltM=new T.Object3D();beltM.position.set(33,0,0);beltG.add(beltM);
+/* trade routes: caravans of parts travelling to the factory */
+const RT=PL.map(()=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(6),3));const l=new T.Line(geo,new T.LineDashedMaterial({color:SAND,dashSize:.7,gapSize:.6,transparent:true,opacity:.25}));l.frustumCulled=false;S.add(l);
+ return{l,dots:[0,1,2].map(k=>{const s=spr(0xffe0a8,1.3);S.add(s);return{s,ph:k/3}})}});
+/* stage captions */
+const L1=lab('Line stopped: 6205 bearing missing','#e39a7c',new T.Vector3(0,11,0),1.1,SYS),L2=lab('Dealer found, 3.2 km, verified','#b8cf92',new T.Vector3(0,PL[0].d.r*2.8,0),1.0,PL[0].body),L3=lab('Fake listings blocked here','#e39a7c',new T.Vector3(0,3.2,0),1.1,beltM);[L1,L2,L3].forEach(l=>l.material.opacity=0);
+/* camera path: flies between targets as you scroll; after the story it keeps diving toward a planet */
+const sunO=new T.Object3D();S.add(sunO);
+const KF=[{at:0,o:sunO,d:64,el:.5,az:.4},{at:.14,o:sunO,d:26,el:.15,az:.2},{at:.3,o:PL[0].body,o2:sunO,d:24,el:.4,az:.7},{at:.46,o:beltM,d:12,el:.25,az:-.4},{at:.62,o:PL[4].body,d:27,el:.35,az:.5},{at:.78,o:sunO,d:78,el:.9,az:-.4},{at:.95,o:sunO,d:46,el:.3,az:.6},{at:1,o:sunO,d:46,el:.3,az:.6},{at:1.25,o:PL[1].body,d:11,el:.2,az:1.4}];
+const tv=new T.Vector3(),tv2=new T.Vector3();
+function kpos(k,out){k.o.getWorldPosition(out);if(k.o2){k.o2.getWorldPosition(tv2);out.lerp(tv2,.5)}return out}
+function camUpdate(t,PS){let i=0;while(i<KF.length-2&&PS>KF[i+1].at)i++;const a=KF[i],b=KF[i+1],u=ss((PS-a.at)/(b.at-a.at)),tg=kpos(a,new T.Vector3()).lerp(kpos(b,tv),u);
+ const d=Math.exp(Math.log(a.d)+(Math.log(b.d)-Math.log(a.d))*u),el=a.el+(b.el-a.el)*u,az=a.az+(b.az-a.az)*u+(reduce?0:Math.sin(t*.12)*.12);
+ cam.position.set(tg.x+d*Math.cos(el)*Math.sin(az),tg.y+d*Math.sin(el),tg.z+d*Math.cos(el)*Math.cos(az));cam.lookAt(tg);if(PS<1){if(big)cam.translateX(-d*.27);else cam.translateY(-d*.2)}}
+function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+const panels=[...document.querySelectorAll('.s')],story=$('story');
+let P=0,PS=0,rx=0,ry=0,vy=0,zS=1,drag=false,lx=0,ly=0,cur=-1;
+const zoom=d=>{zS=clamp(zS+d,.6,1.6)},rst=()=>{rx=0;ry=0;zS=1};
+cv.addEventListener('pointerdown',e=>{if(PS>.06)return;drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;ry+=dx*.006;vy=dx*.006;rx=clamp(rx+dy*.004,-1.2,1.2)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=false));
+cv.addEventListener('wheel',e=>{if(e.ctrlKey&&PS<.06){e.preventDefault();zoom(-e.deltaY*.005)}},{passive:false});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||PS>.06)return;if(e.key==='+'||e.key==='=')zoom(.15);if(e.key==='-')zoom(-.15);if(e.key==='r')rst()});
+const ST=[['The universe',0],['The problem',.14],['How it works',.3],['Fraud check',.46],['Proof',.62],['Impact',.78],['Try it',.95]],RN=['I','II','III','IV','V','VI','VII'];
+const jump=a=>scrollTo({top:a*(story.offsetHeight-innerHeight),behavior:'smooth'});
+$('dots').innerHTML=ST.map(s=>`<button aria-label="${s[0]}" title="${s[0]}" onclick="jump(${s[1]})"></button>`).join('');
+const clk=new T.Clock(),WH=new T.Color(0xffffff),CRS=new T.Color(0xff6a3a),CRC=new T.Color(0xff3a1a),vp=new T.Vector3(),z3=[...document.querySelectorAll('.z3d')];
+(function frame(){requestAnimationFrame(frame);const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime,md=reduce?0:dt,max=story.offsetHeight-innerHeight;
+ P=Math.max(0,Math.min(1,scrollY/max));const dh=document.documentElement.scrollHeight-innerHeight,Q=clamp((scrollY-max)/Math.max(1,dh-max),0,1),tgt=P<1?P:1+Q*.25,sp=Math.abs(tgt-PS);PS+=(tgt-PS)*(reduce?1:.07);
+ const wt=(a,r=.12)=>Math.max(0,1-Math.abs(PS-a)/r),inS=scrollY<max+innerHeight*.3;
+ $('bar').style.width=(P*100)+'%';
+ let ix=0;ST.forEach((s,i)=>{if(Math.abs(PS-s[1])<Math.abs(PS-ST[ix][1]))ix=i});
+ if(ix!==cur){cur=ix;$('hn').textContent=RN[ix];$('ht').textContent=ST[ix][0];[...$('dots').children].forEach((b,i)=>b.classList.toggle('on',i===ix))}
+ const ui=inS?1:0;$('hud').style.opacity=$('dots').style.opacity=ui;$('dots').style.pointerEvents=ui?'auto':'none';$('scrl').style.opacity=Math.max(0,1-PS/.04);const ch=inS?Math.max(0,1-PS/.06):0;$('ctl').style.opacity=ch;$('ctl').style.pointerEvents=ch>.5?'auto':'none';
+ panels.forEach(el=>{const a=+el.dataset.at,d=PS-a,w=.065,o=Math.max(0,1-Math.abs(d)/w),k=1+d*7;el.style.opacity=o;el.style.transform=`translateY(-50%) scale(${k.toFixed(3)})`;el.style.pointerEvents=o>.6?'auto':'none';el.style.visibility=o>0?'visible':'hidden'});
+ z3.forEach(el=>{if(reduce)return;const r=el.parentElement.getBoundingClientRect(),e=ss((innerHeight-r.top)/(innerHeight*.85));el.style.opacity=.08+.92*e;el.style.transform=`perspective(1400px) translateZ(${-(1-e)*520}px) rotateX(${(1-e)*14}deg)`});
+ if(!drag){ry+=vy;vy*=.96}SYS.rotation.set(rx,ry,0);KF[0].d=64/zS;
+ PL.forEach(p=>{p.th+=md*p.w;p.body.position.set(p.d.a*Math.cos(p.th)-p.d.a*p.d.e,0,p.b*Math.sin(p.th));p.mesh.rotation.y+=md*.25;p.moons.forEach(o=>{const a=t*o.sp+o.ph;o.mm.position.set(Math.cos(a)*o.rad,Math.sin(a)*o.rad*Math.sin(o.ti),Math.sin(a)*o.rad*Math.cos(o.ti))})});
+ SUN.rotation.y+=md*.03;beltG.rotation.y+=md*.03;LG.rotation.z+=md*.12;
+ const stop=ss((PS-.04)/.05)*(1-ss((PS-.22)/.05));sunM.color.copy(WH).lerp(CRS,stop);COR.forEach(c=>c.p.material.color.copy(c.c).lerp(CRC,stop));SUN.scale.setScalar(1+.04*Math.sin(t*6)*stop);
+ const hot=Math.max(wt(.3,.14),wt(.78,.2));
+ RT.forEach((r,i)=>{PL[i].body.getWorldPosition(vp);const a=r.l.geometry.attributes.position;a.setXYZ(0,vp.x,vp.y,vp.z);a.setXYZ(1,0,0,0);a.needsUpdate=true;r.l.computeLineDistances();r.l.material.opacity=.2+.6*hot*(i===0||PS>.5?1:.6);
+  r.dots.forEach(d=>{const p=(t*.06+d.ph)%1;d.s.position.copy(vp).multiplyScalar(1-p*.9);d.s.material.opacity=Math.sin(p*3.1416)*(.5+.5*hot)})});
+ const cy=t%8,brk=cy>4&&cy<6.5;for(let i=0;i<LN;i++)LI.setColorAt(i,tc.set(brk&&i>=30&&i<46?TERRA:SAGE));LI.instanceColor.needsUpdate=true;
+ L1.material.opacity=.95*wt(.14,.1);L2.material.opacity=.95*wt(.3,.12);L3.material.opacity=.95*wt(.46,.12);
+ camUpdate(t,PS);if(!reduce){cam.fov=50+Math.min(10,sp*700);cam.updateProjectionMatrix()}
+ R.render(S,cam)})();
+/* ---------- live demo ---------- */
+const ex=t=>{$('q').value=t;go()};
+function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3200)}
+const LBL={OK:'Verified',CAUTION:'Check first',BLOCK:'Blocked'};
+async function go(){try{const r=await (await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('q').value})})).json();CASE=r.case_id;
+ $('tr').style.display='block';$('tr').innerHTML=r.trace.map(t=>'<div>'+t+'</div>').join('');
+ $('res').innerHTML=r.results.length?r.results.map(x=>`<div class="card ${x.risk}"><div class="top"><b>${x.seller}</b><b>Rs ${x.price}</b></div><div class="meta">${x.part} | ${x.kind}, ${x.area} | ${x.km} km | ${x.qty} in stock</div>
+ <span class="tag ${x.risk}">${LBL[x.risk]}</span><span class="tag">Trust ${x.trust}/100</span><span class="tag">Arrives in ${x.eta_h} h</span>
+ ${x.flags.map(f=>`<div class="fl ${f.level}">${f.level==='high'?'Warning:':'Note:'} ${f.msg}</div>`).join('')}
+ <button ${x.risk==='BLOCK'?'disabled':''} onclick="order(${x.stock_id})">${x.risk==='BLOCK'?'Blocked for your safety':'Order now'}</button></div>`).join(''):'<div class="box">No part recognised. Try a part name or number, for example "6205 bearing".</div>';
+ ledger();metrics()}catch(e){toast('Could not reach the server. Check that the backend is running.')}}
+async function order(id){if(!ME){toast('Log in to place an order.');return openAu('login')}const q=await fetch('/api/order',{method:'POST',headers:H(),body:JSON.stringify({case_id:CASE,stock_id:id})});if(q.status===401){ME=null;authUI();return openAu('login')}const r=await q.json();toast('Order placed with '+r.seller+'. Saved in the proof record.');track(r.seller,r.code);ledger();metrics()}
+async function ledger(){const r=await (await fetch('/api/ledger/'+CASE)).json(),v=$('verify');v.className='ver '+(r.verify.valid?'ok':'bad');
+ v.textContent=r.verify.valid?`Record verified: ${r.verify.events} events, no tampering`:`Record broken at event ${r.verify.broken_at}: someone changed it`;
+ $('chain').innerHTML=r.events.map((e,i)=>`<div>${i+1}. ${e.event} ${e.hash.slice(0,26)}...</div>`).join('');$('ev').href='/api/evidence/'+CASE}
+async function tamper(){if(!CASE)return toast('Run a search first.');await fetch(`/api/ledger/${CASE}/tamper`,{method:'POST'});ledger()}
+async function restore(){if(!CASE)return;await fetch(`/api/ledger/${CASE}/restore`,{method:'POST'});ledger()}
+async function metrics(){try{const m=await (await fetch('/api/metrics')).json();$('hs').innerHTML=`<div><b>${m.sellers}</b>nearby sellers</div><div><b>${m.fraud_sellers_in_network}</b>fraud sellers caught</div><div><b>${m.hours_saved_per_order}h</b>saved per order</div>`;$('impact').innerHTML=`<div><b>${m.requests}</b>searches</div><div><b>${m.orders}</b>orders</div><div><b>${m.hours_saved_per_order}h</b>saved per order (vs ${m.manual_hours}h manual, assumed)</div><div><b>${m.fraud_sellers_in_network}</b>fraud sellers caught</div>`}catch(e){}}
+metrics();
+/* ---------- accounts and verification ---------- */
+let TOK=localStorage.getItem('ps_tok')||'',ME=null,AM='login',VM='gstin';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=()=>({'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})});
+function authUI(){$('auth').innerHTML=ME?`<span class="who">${esc(ME.name)}${ME.vstatus==='verified'?'<i class="vb">GSTIN format checked</i>':''}</span><button class="g" onclick="logout()">Log out</button>`:'<button class="g" onclick="openAu(\'login\')">Log in</button><button onclick="openAu(\'signup\')">Sign up</button>'}
+async function me(){if(TOK){try{const r=await fetch('/api/me',{headers:H()});if(r.ok)ME=await r.json();else TOK=''}catch(e){}}authUI()}
+function setMode(m){AM=m;const s=m==='signup';$('su').style.display=s?'block':'none';$('aut').textContent=s?'Create your account':'Log in';$('aub').textContent=s?'Sign up':'Log in';$('sw').textContent=s?'Already have an account? Log in':'New here? Sign up';$('aerr').textContent=''}
+function openAu(m){setMode(m);$('au').showModal()}
+function done(d){TOK=d.token;localStorage.setItem('ps_tok',TOK);ME=d.user;$('au').close();authUI();toast('Welcome, '+ME.name+'.')}
+async function sub(){const b={email:$('ae').value,password:$('ap').value};if(AM==='signup')Object.assign(b,{name:$('an').value,role:$('ar').value,company:$('ac').value,gstin:$('ag').value,udyam:$('aud').value});
+ try{const r=await fetch(AM==='signup'?'/api/signup':'/api/login',{method:'POST',headers:H(),body:JSON.stringify(b)}),d=await r.json();if(!r.ok)return $('aerr').textContent=d.detail||'Something went wrong';done(d)}catch(e){$('aerr').textContent='Could not reach the server.'}}
+async function demoLogin(){try{done(await (await fetch('/api/demo',{method:'POST'})).json())}catch(e){$('aerr').textContent='Could not reach the server.'}}
+async function logout(){try{await fetch('/api/logout',{method:'POST',headers:H()})}catch(e){}TOK='';ME=null;localStorage.removeItem('ps_tok');authUI();toast('Logged out.')}
+async function gl(){const g=$('ag').value.trim(),e=$('gh');if(!g){e.textContent='';return}try{const d=await (await fetch('/api/verify/gstin/'+encodeURIComponent(g))).json();e.style.color=d.valid?'var(--ok)':'var(--warn)';e.textContent=d.valid?'GSTIN format OK':'Not a valid GSTIN yet'}catch(x){}}
+function vtab(m){VM=m;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('vi').placeholder={gstin:'15-character GSTIN',udyam:'UDYAM-MH-00-0000000',case:'Case ID, for example AR-1A2B3C4D'}[m];$('vr').style.display='none'}
+async function vgo(){const v=$('vi').value.trim();if(!v)return;let h;
+ try{if(VM==='case'){const d=await (await fetch('/api/ledger/'+encodeURIComponent(v))).json();h=d.verify.events?`<div class="ver ${d.verify.valid?'ok':'bad'}">${d.verify.valid?'Record intact: '+d.verify.events+' events, no tampering':'Record broken at event '+d.verify.broken_at+': someone changed it'}</div><p><a href="/api/evidence/${encodeURIComponent(v)}" target="_blank" style="color:var(--cy)">Open evidence report</a></p>`:'No record found for this case ID.'}
+ else{const d=await (await fetch(`/api/verify/${VM}/`+encodeURIComponent(v))).json();h=d.checks.map(c=>`<div class="ck ${c[1]?'ok':'bad'}">${esc(c[0])}</div>`).join('')+`<div class="ver ${d.unverified?'':d.valid?'ok':'bad'}" ${d.unverified?'style="color:var(--warn)"':''}>${esc(d.verdict)}</div>`+(d.unverified||d.verdict.startsWith('LIVE')?`<p><a href="${VM==='udyam'?'https://udyamregistration.gov.in':'https://services.gst.gov.in/services/searchtp'}" target="_blank" rel="noopener" style="color:var(--cy)">Check on the official portal</a></p>`:'')}}catch(e){h='Could not reach the server.'}
+ $('vr').innerHTML=h;$('vr').style.display='block'}
+function dc(){const c=+$('cost').value||0;$('dco').textContent='Manual search (48 h assumed): Rs '+(c*48).toLocaleString('en-IN')+'. With Argus (about 3 h): Rs '+(c*3).toLocaleString('en-IN')+'.'}
+async function parseNotes(){try{const r=await (await fetch('/api/parse-stock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('notes').value})})).json();$('pn').innerHTML='<table style="width:100%;font-size:13px;text-align:left"><tr><th>Part</th><th>Qty</th><th>Status</th></tr>'+r.map(x=>`<tr><td>${esc(x.part)}</td><td>${x.qty??'?'}</td><td style="color:var(--${x.status==='Ready'?'ok':'warn'})">${x.status}</td></tr>`).join('')+'</table>'}catch(e){toast('Could not reach the server.')}}
+let TT=[];function track(seller,code){TT.forEach(clearTimeout);const s=['Request sent to '+seller,'Seller confirms stock','Rider assigned','In transit to your gate','Delivered. Give handover code '+code],t=$('trk');t.style.display='block';t.innerHTML='<h3>Dispatch tracking (simulated)</h3>';TT=s.map((x,i)=>setTimeout(()=>t.insertAdjacentHTML('beforeend','<div>✓ '+esc(x)+'</div>'),i*1500))}
+function voice(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return toast('Voice input works in Chrome.');const r=new S();r.lang='en-IN';r.onresult=e=>{$('q').value=e.results[0][0].transcript;go()};r.onerror=()=>toast('Could not hear you. Type instead.');r.start();toast('Listening…')}
+dc();
+me();
+</script></body></html>
